@@ -1,14 +1,21 @@
 {
   "name": "compute-econ-mcp",
-  "version": "0.1.0",
-  "description": "Thin MCP client for the ComputeEcon deterministic AI GPU & LLM economics API (VRAM physics, roofline throughput, and self-host vs. API break-even).",
+  "version": "0.1.1",
+  "mcpName": "io.github.Compute-Econ/compute-econ-mcp",
+  "description": "Deterministic AI GPU VRAM (GQA/MLA) & Self-Host vs. LLM API break-even optimizer for agents.",
   "type": "module",
+  "homepage": "https://compute-econ.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Compute-Econ/compute-econ-mcp.git"
+  },
   "bin": {
     "compute-econ-mcp": "bin/compute-econ-mcp.mjs"
   },
   "files": [
     "bin",
-    "README.md"
+    "README.md",
+    "server.json"
   ],
   "keywords": [
     "mcp",

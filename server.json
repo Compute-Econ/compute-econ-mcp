@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Compute-Econ/compute-econ-mcp",
+  "title": "ComputeEcon AI GPU & LLM Economics",
+  "description": "Deterministic AI GPU VRAM (GQA/MLA) & Self-Host vs. LLM API break-even optimizer for agents.",
+  "version": "0.1.1",
+  "websiteUrl": "https://compute-econ.pages.dev",
+  "repository": {
+    "url": "https://github.com/Compute-Econ/compute-econ-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "compute-econ-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "RAPIDAPI_KEY",
+          "description": "Free (100 calls/mo) or paid API key from https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
