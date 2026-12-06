@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+/**
+ * ComputeEcon Thin-Client MCP Server (stdio JSON-RPC 2.0).
+ *
+ * Intentionally contains ZERO proprietary pricing data or engine formulas:
+ * forwards validated tool calls to your private ComputeEcon Edge API.
+ *
+ * Environment variables:
+ *   COMPUTE_ECON_API_URL  (default: https://api.computeecon.dev)
+ *   COMPUTE_ECON_API_KEY  (paid API key or RapidAPI key)
+ */
+
+import readline from "node:readline";
+
+const RAPIDAPI_KEY = (process.env.RAPIDAPI_KEY || "").trim();
+const RAPIDAPI_HOST = (
+  process.env.RAPIDAPI_HOST || "computeecon-ai-gpu-llm-economics.p.rapidapi.com"
+).trim();
+const API_BASE = (
+  process.env.COMPUTE_ECON_API_URL ||
+  (RAPIDAPI_KEY ? `https://${RAPIDAPI_HOST}` : "https://compute-econ-api.compute-econ.workers.dev")
+).replace(/\/+$/, "");
+const API_KEY = (process.env.COMPUTE_ECON_API_KEY || "").trim();
+
+const TOOLS = [
+  {
+    name: "list_models",
+    description:
+      "List all LLM architectures supported by ComputeEcon (Dense & MoE parameter counts, attention type GQA/MLA, max context).",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "calculate_vram",
+    description:
+      "Deterministically compute exact VRAM requirements (weights, GQA/MLA KV-cache, activations, CUDA/NCCL overhead) in GiB.",
+    inputSchema: {
+      type: "object",
+      required: ["model_id"],
+      properties: {
+        model_id: { type: "string", description: "Model ID from list_models (e.g. llama-3.3-70b, deepseek-v3)" },
+        quantization: {
+          type: "string",
+          enum: ["fp32", "fp16", "bf16", "fp8", "int8", "q8_0", "q6_k", "q4_k_m", "int4_awq"],
+          default: "fp8",
+        },
+        kv_cache_dtype: { type: "string", enum: ["fp16", "bf16", "fp8", "int8"], default: "fp16" },
+        seq_len: { type: "integer", minimum: 1, maximum: 262144, default: 8192 },
+        concurrency: { type: "integer", minimum: 1, maximum: 512, default: 8 },
+        tp_size: { type: "integer", minimum: 1, maximum: 16, default: 1 },
+      },
+    },
+  },
+  {
+    name: "optimize_deployment",
+    description:
+      "Rank all feasible self-hosted cloud GPUs and serverless LLM APIs by SLA compliance and monthly cost, plus solve the exact self-host vs. API break-even crossover.",
+    inputSchema: {
+      type: "object",
+      required: ["model_id", "prompt_tokens", "output_tokens", "daily_requests"],
+      properties: {
+        model_id: { type: "string" },
+        prompt_tokens: { type: "integer", minimum: 1 },
+        output_tokens: { type: "integer", minimum: 1 },
+        daily_requests: { type: "integer", minimum: 1 },
+        peak_concurrency: { type: "integer", minimum: 1, default: 8 },
+        quantization: {
+          type: "string",
+          enum: ["fp16", "bf16", "fp8", "int8", "q6_k", "q4_k_m", "int4_awq"],
+          default: "fp8",
+        },
+        kv_cache_dtype: { type: "string", enum: ["fp16", "fp8"], default: "fp16" },
+        cache_hit_rate: { type: "number", minimum: 0, maximum: 0.99, default: 0 },
+        target_min_tps_per_user: { type: "number", minimum: 1, default: 20 },
+        peak_to_avg_ratio: { type: "number", minimum: 1, default: 2.5 },
+        redundancy_factor: { type: "number", minimum: 1, default: 1.0 },
+        allow_multi_node: { type: "boolean", default: false },
+        top: { type: "integer", minimum: 1, maximum: 25, default: 8 },
+      },
+    },
+  },
+  {
+    name: "analyze_breakeven",
+    description:
+      "Solve the exact daily request volume and monthly tokens where self-hosting GPUs becomes cheaper than serverless LLM APIs.",
+    inputSchema: {
+      type: "object",
+      required: ["model_id", "prompt_tokens", "output_tokens", "daily_requests"],
+      properties: {
+        model_id: { type: "string" },
+        prompt_tokens: { type: "integer", minimum: 1 },
+        output_tokens: { type: "integer", minimum: 1 },
+        daily_requests: { type: "integer", minimum: 1 },
+        peak_concurrency: { type: "integer", minimum: 1, default: 8 },
+        quantization: { type: "string", default: "fp8" },
+        peak_to_avg_ratio: { type: "number", minimum: 1, default: 2.5 },
+        allow_multi_node: { type: "boolean", default: false },
+      },
+    },
+  },
+];
+
+async function callBackend(path, method = "POST", body = null) {
+  const headers = { "Content-Type": "application/json" };
+  if (RAPIDAPI_KEY && !process.env.COMPUTE_ECON_API_URL) {
+    headers["X-RapidAPI-Key"] = RAPIDAPI_KEY;
+    headers["X-RapidAPI-Host"] = RAPIDAPI_HOST;
+  } else if (API_KEY) {
+    headers["Authorization"] = `Bearer ${API_KEY}`;
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`ComputeEcon API HTTP ${res.status}: ${text}`);
+  }
+  return JSON.parse(text);
+}
+
+async function handleToolCall(name, args = {}) {
+  switch (name) {
+    case "list_models":
+      return await callBackend("/v1/models", "GET");
+    case "calculate_vram":
+      return await callBackend("/v1/calc/vram", "POST", args);
+    case "optimize_deployment":
+      return await callBackend("/v1/optimize/deployment", "POST", args);
+    case "analyze_breakeven":
+      return await callBackend("/v1/breakeven", "POST", args);
+    default:
+      throw new Error(`Unknown tool: ${name}`);
+  }
+}
+
+function send(msg) {
+  process.stdout.write(`${JSON.stringify(msg)}\n`);
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+
+rl.on("line", async (line) => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+
+  let req;
+  try {
+    req = JSON.parse(trimmed);
+  } catch {
+    return;
+  }
+
+  const { id, method, params } = req;
+  if (method === "notifications/initialized") return;
+
+  try {
+    if (method === "initialize") {
+      send({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: "2024-11-05",
+          capabilities: { tools: {} },
+          serverInfo: { name: "compute-econ-mcp", version: "0.1.0" },
+        },
+      });
+      return;
+    }
+
+    if (method === "tools/list") {
+      send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
+      return;
+    }
+
+    if (method === "tools/call") {
+      const data = await handleToolCall(params?.name, params?.arguments ?? {});
+      send({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+        },
+      });
+      return;
+    }
+
+    if (id !== undefined) {
+      send({
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32601, message: `Method not found: ${method}` },
+      });
+    }
+  } catch (err) {
+    if (id !== undefined) {
+      send({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          isError: true,
+          content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }],
+        },
+      });
+    }
+  }
+});

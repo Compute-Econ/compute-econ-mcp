@@ -1,0 +1,19 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - rapidApiKey
+    properties:
+      rapidApiKey:
+        type: string
+        title: RapidAPI Key
+        description: "Free or paid API key from https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics"
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "compute-econ-mcp"],
+      env: {
+        RAPIDAPI_KEY: config.rapidApiKey
+      }
+    })

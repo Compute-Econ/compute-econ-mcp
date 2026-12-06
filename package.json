@@ -1,0 +1,26 @@
+{
+  "name": "compute-econ-mcp",
+  "version": "0.1.0",
+  "description": "Thin MCP client for the ComputeEcon deterministic AI GPU & LLM economics API (VRAM physics, roofline throughput, and self-host vs. API break-even).",
+  "type": "module",
+  "bin": {
+    "compute-econ-mcp": "bin/compute-econ-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gpu",
+    "vram",
+    "llm",
+    "ai-economics",
+    "cloud-pricing"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
