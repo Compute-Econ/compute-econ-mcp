@@ -1,6 +1,6 @@
 {
   "name": "compute-econ-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.Compute-Econ/compute-econ-mcp",
   "description": "Deterministic AI GPU VRAM (GQA/MLA) & Self-Host vs. LLM API break-even optimizer for agents.",
   "type": "module",

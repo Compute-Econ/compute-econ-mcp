@@ -12,6 +12,8 @@
 
 import readline from "node:readline";
 
+const RAPIDAPI_SIGNUP_URL =
+  "https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics";
 const RAPIDAPI_KEY = (process.env.RAPIDAPI_KEY || "").trim();
 const RAPIDAPI_HOST = (
   process.env.RAPIDAPI_HOST || "computeecon-ai-gpu-llm-economics.p.rapidapi.com"
@@ -77,6 +79,13 @@ const TOOLS = [
         target_min_tps_per_user: { type: "number", minimum: 1, default: 20 },
         peak_to_avg_ratio: { type: "number", minimum: 1, default: 2.5 },
         redundancy_factor: { type: "number", minimum: 1, default: 1.0 },
+        mlops_overhead_monthly_usd: {
+          type: "number",
+          minimum: 0,
+          maximum: 50000,
+          default: 0,
+          description: "Optional monthly SRE/MLOps engineering overhead in USD added to self-host TCO",
+        },
         allow_multi_node: { type: "boolean", default: false },
         top: { type: "integer", minimum: 1, maximum: 25, default: 8 },
       },
@@ -97,6 +106,13 @@ const TOOLS = [
         peak_concurrency: { type: "integer", minimum: 1, default: 8 },
         quantization: { type: "string", default: "fp8" },
         peak_to_avg_ratio: { type: "number", minimum: 1, default: 2.5 },
+        mlops_overhead_monthly_usd: {
+          type: "number",
+          minimum: 0,
+          maximum: 50000,
+          default: 0,
+          description: "Optional monthly SRE/MLOps engineering overhead in USD added to self-host TCO",
+        },
         allow_multi_node: { type: "boolean", default: false },
       },
     },
@@ -104,6 +120,11 @@ const TOOLS = [
 ];
 
 async function callBackend(path, method = "POST", body = null) {
+  if (!RAPIDAPI_KEY && !API_KEY && !process.env.COMPUTE_ECON_API_URL) {
+    throw new Error(
+      `Missing RAPIDAPI_KEY environment variable. Get a free API key (100 calls/mo, instant activation) at ${RAPIDAPI_SIGNUP_URL} and set RAPIDAPI_KEY in your MCP server config.`
+    );
+  }
   const headers = { "Content-Type": "application/json" };
   if (RAPIDAPI_KEY && !process.env.COMPUTE_ECON_API_URL) {
     headers["X-RapidAPI-Key"] = RAPIDAPI_KEY;
@@ -118,7 +139,11 @@ async function callBackend(path, method = "POST", body = null) {
   });
   const text = await res.text();
   if (!res.ok) {
-    throw new Error(`ComputeEcon API HTTP ${res.status}: ${text}`);
+    const hint =
+      res.status === 401 || res.status === 403
+        ? ` Check your RAPIDAPI_KEY or subscribe free (100 calls/mo) at ${RAPIDAPI_SIGNUP_URL}.`
+        : "";
+    throw new Error(`ComputeEcon API HTTP ${res.status}: ${text}${hint}`);
   }
   return JSON.parse(text);
 }
@@ -166,7 +191,7 @@ rl.on("line", async (line) => {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "compute-econ-mcp", version: "0.1.0" },
+          serverInfo: { name: "compute-econ-mcp", version: "0.1.2" },
         },
       });
       return;
