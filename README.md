@@ -2,7 +2,7 @@
 
 Give any AI coding or FinOps agent deterministic **GPU VRAM physics** (Dense, MoE, GQA & DeepSeek MLA), **roofline latency modeling**, and **Self-Host vs. Serverless API break-even math**.
 
-- **Interactive Web Lab:** https://compute-econ.pages.dev
+- **Interactive Web Lab:** https://computeecon.com
 - **Get a Free API Key (100 calls/mo free):** https://rapidapi.com/TLILIMansour/api/computeecon-ai-gpu-llm-economics
 
 ## Quick Setup (Claude Desktop, Cursor, Windsurf, Antigravity)

@@ -4,7 +4,7 @@
   "mcpName": "io.github.Compute-Econ/compute-econ-mcp",
   "description": "Deterministic AI GPU VRAM (GQA/MLA) & Self-Host vs. LLM API break-even optimizer for agents.",
   "type": "module",
-  "homepage": "https://compute-econ.pages.dev",
+  "homepage": "https://computeecon.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/Compute-Econ/compute-econ-mcp.git"

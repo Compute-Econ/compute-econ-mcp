@@ -6,7 +6,7 @@
  * forwards validated tool calls to your private ComputeEcon Edge API.
  *
  * Environment variables:
- *   COMPUTE_ECON_API_URL  (default: https://api.computeecon.dev)
+ *   COMPUTE_ECON_API_URL  (default: https://api.computeecon.com)
  *   COMPUTE_ECON_API_KEY  (paid API key or RapidAPI key)
  */
 
@@ -20,7 +20,7 @@ const RAPIDAPI_HOST = (
 ).trim();
 const API_BASE = (
   process.env.COMPUTE_ECON_API_URL ||
-  (RAPIDAPI_KEY ? `https://${RAPIDAPI_HOST}` : "https://compute-econ-api.compute-econ.workers.dev")
+  (RAPIDAPI_KEY ? `https://${RAPIDAPI_HOST}` : "https://api.computeecon.com")
 ).replace(/\/+$/, "");
 const API_KEY = (process.env.COMPUTE_ECON_API_KEY || "").trim();
 
