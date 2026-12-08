@@ -46,7 +46,7 @@ const TOOLS = [
         model_id: { type: "string", description: "Model ID from list_models (e.g. llama-3.3-70b, deepseek-v3)" },
         quantization: {
           type: "string",
-          enum: ["fp32", "fp16", "bf16", "fp8", "int8", "q8_0", "q6_k", "q4_k_m", "int4_awq"],
+          enum: ["fp32", "fp16", "bf16", "fp8", "int8", "nvfp4", "q8_0", "q6_k", "q4_k_m", "int4_awq"],
           default: "fp8",
         },
         kv_cache_dtype: { type: "string", enum: ["fp16", "bf16", "fp8", "int8"], default: "fp16" },
@@ -71,7 +71,7 @@ const TOOLS = [
         peak_concurrency: { type: "integer", minimum: 1, default: 8 },
         quantization: {
           type: "string",
-          enum: ["fp16", "bf16", "fp8", "int8", "q6_k", "q4_k_m", "int4_awq"],
+          enum: ["fp16", "bf16", "fp8", "nvfp4", "int8", "q6_k", "q4_k_m", "int4_awq"],
           default: "fp8",
         },
         kv_cache_dtype: { type: "string", enum: ["fp16", "fp8"], default: "fp16" },
@@ -86,9 +86,45 @@ const TOOLS = [
           default: 0,
           description: "Optional monthly SRE/MLOps engineering overhead in USD added to self-host TCO",
         },
+        reasoning_token_multiplier: { type: "number", minimum: 1, maximum: 15, default: 1 },
+        agent_turns: { type: "integer", minimum: 1, maximum: 30, default: 1 },
+        agent_tool_tokens_per_turn: { type: "integer", minimum: 0, maximum: 8192, default: 0 },
+        enable_prefix_caching: { type: "boolean", default: true },
         allow_multi_node: { type: "boolean", default: false },
         top: { type: "integer", minimum: 1, maximum: 25, default: 8 },
       },
+    },
+  },
+  {
+    name: "optimize_hybrid",
+    description:
+      "Solve the optimal Hybrid Baseline-GPU + Serverless-API Spike Overflow architecture across a 24-hour diurnal curve, plus generate tuned vLLM/SGLang launch commands.",
+    inputSchema: {
+      type: "object",
+      required: ["model_id", "prompt_tokens", "output_tokens", "daily_requests"],
+      properties: {
+        model_id: { type: "string" },
+        prompt_tokens: { type: "integer", minimum: 1 },
+        output_tokens: { type: "integer", minimum: 1 },
+        daily_requests: { type: "integer", minimum: 1 },
+        peak_concurrency: { type: "integer", minimum: 1, default: 8 },
+        quantization: { type: "string", default: "fp8" },
+        peak_to_avg_ratio: { type: "number", minimum: 1, default: 2.5 },
+        mlops_overhead_monthly_usd: { type: "number", minimum: 0, default: 0 },
+        reasoning_token_multiplier: { type: "number", minimum: 1, default: 1 },
+        agent_turns: { type: "integer", minimum: 1, default: 1 },
+        allow_multi_node: { type: "boolean", default: false },
+      },
+    },
+  },
+  {
+    name: "get_market_index",
+    description:
+      "Fetch the live ComputeEcon AI Compute Market Price Index (aggregated cloud GPU hourly index across B300/B200/H200/H100/MI300X/RTX 5090 and blended serverless API index).",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
     },
   },
   {
@@ -156,6 +192,10 @@ async function handleToolCall(name, args = {}) {
       return await callBackend("/v1/calc/vram", "POST", args);
     case "optimize_deployment":
       return await callBackend("/v1/optimize/deployment", "POST", args);
+    case "optimize_hybrid":
+      return await callBackend("/v1/optimize/hybrid", "POST", args);
+    case "get_market_index":
+      return await callBackend("/v1/market/index", "GET");
     case "analyze_breakeven":
       return await callBackend("/v1/breakeven", "POST", args);
     default:
