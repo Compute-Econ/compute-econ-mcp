@@ -3,8 +3,18 @@
   "name": "io.github.Compute-Econ/compute-econ-mcp",
   "title": "ComputeEcon AI GPU & LLM Economics",
   "description": "Cheapest way to run an LLM: GPU VRAM fit, self-host vs API break-even, hybrid split & prices.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "websiteUrl": "https://computeecon.com",
+  "icons": [
+    {
+      "src": "https://computeecon.com/computeecon-logo.jpg",
+      "mimeType": "image/jpeg"
+    },
+    {
+      "src": "https://computeecon.com/favicon.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
   "repository": {
     "url": "https://github.com/Compute-Econ/compute-econ-mcp",
     "source": "github"
