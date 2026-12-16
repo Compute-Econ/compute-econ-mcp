@@ -33,6 +33,25 @@ https://api.computeecon.com/mcp
 
 ---
 
+## AI GPU & LLM Cost Guardrail (Agent Skill & `.cursorrules`)
+
+Want Claude Code, Cursor, Windsurf, or Codex to automatically verify GPU VRAM fit and live cloud/API prices before writing `vllm serve`, `SGLang`, or `docker-compose.yml` configs?
+
+- **Agent Skill (`SKILL.md`):** [`skills/ai-gpu-cost-guardrail/SKILL.md`](./skills/ai-gpu-cost-guardrail/SKILL.md)
+- **Drop-in `.cursorrules` / `CLAUDE.md`:** [`.cursorrules.example`](./.cursorrules.example)
+
+Quick install for Claude Code / Cursor:
+```bash
+# 1. Connect the keyless remote MCP server
+claude mcp add --transport http computeecon https://api.computeecon.com/mcp
+
+# 2. Copy the guardrail skill into your project or ~/.claude/skills/
+curl -fsSL https://raw.githubusercontent.com/Compute-Econ/compute-econ-mcp/main/skills/ai-gpu-cost-guardrail/SKILL.md \
+  -o .claude/skills/ai-gpu-cost-guardrail/SKILL.md --create-dirs
+```
+
+---
+
 ## Live Coverage & Status
 - **20 open-weight LLMs** (including `DeepSeek-V4.1-Flash` 763B MoE, `DeepSeek-V3/R1`, `Llama 4`, `Llama 3.3 70B`, `Qwen3 235B`, `Mistral Large 2`, `Inkling 2 Mini`)
 - **20 cloud GPU tiers** (NVIDIA B300 288GB, B200, H200, H100, AMD MI300X, L40S, RTX 5090/4090) & **25 serverless LLM API offers**, synced daily
