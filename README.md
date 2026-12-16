@@ -1,5 +1,7 @@
 # ComputeEcon MCP Server
 
+[![ComputeEcon Live GPU Price](https://api.computeecon.com/v1/badge?model=llama-3.3-70b&quant=fp8)](https://computeecon.com/models/llama-3.3-70b/)
+
 **Cheapest way to run an LLM:** deterministic GPU VRAM fit (weights + GQA/MLA KV-cache), self-host vs. serverless API break-even, 24-hour Hybrid Baseline GPU + API overflow split, 1-click `vLLM`/`SGLang` deploy commands, and a daily-verified cloud GPU & LLM API price index.
 
 > **Example verdict (`Mistral Large 2 123B`, FP8, 40k req/day):**
